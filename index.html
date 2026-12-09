@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SENAI Itacoatiara - Laboratório Virtual de Metrologia | Prof. Valdenor Silva</title>
+<style>
+  :root {
+    --senai-blue: #004b8d;
+    --senai-dark: #003366;
+    --senai-accent: #e30613;
+    --bg: #eef2f6;
+    --card: #ffffff;
+    --text: #0f172a;
+    --border: #cbd5e1;
+    --success: #16a34a;
+    --error: #dc2626;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+  .container { max-width: 1060px; margin: 0 auto; }
+
+  /* Cabeçalho Institucional SENAI */
+  header {
+    background: linear-gradient(135deg, var(--senai-dark) 0%, var(--senai-blue) 100%);
+    color: #ffffff;
+    padding: 18px 24px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    border-bottom: 4px solid var(--senai-accent);
+    box-shadow: 0 4px 10px rgba(0, 75, 141, 0.2);
+  }
+  .brand-area { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .senai-logo {
+    background: #ffffff;
+    color: var(--senai-blue);
+    font-weight: 900;
+    font-size: 1.6rem;
+    letter-spacing: 1px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border-left: 6px solid var(--senai-accent);
+  }
+  .title-area h1 { margin: 0; font-size: 1.3rem; font-weight: 700; }
+  .title-area .agency { margin: 3px 0 0 0; font-size: 0.95rem; color: #ffffff; font-weight: 600; }
+  .title-area .teacher { margin: 2px 0 0 0; font-size: 0.9rem; color: #dbeafe; font-weight: 600; }
+
+  /* Placar */
+  .scoreboard {
+    background: rgba(255, 255, 255, 0.14);
+    padding: 10px 16px;
+    border-radius: 8px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    font-size: 0.9rem;
+  }
+  .score-item { text-align: center; }
+  .score-item span { display: block; font-size: 1.2rem; font-weight: 800; }
+  .btn-reset-score {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.4);
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.8rem;
+  }
+  .btn-reset-score:hover { background: rgba(255,255,255,0.3); }
+
+  /* Abas (5 instrumentos) */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
+  @media (max-width: 860px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
+  .tab-btn {
+    padding: 11px 8px; border: 2px solid var(--border);
+    background: var(--card); color: var(--text); font-weight: 700; border-radius: 8px;
+    cursor: pointer; transition: all 0.2s; font-size: 0.86rem;
+  }
+  .tab-btn:hover { border-color: var(--senai-blue); }
+  .tab-btn.active { background: var(--senai-blue); color: #fff; border-color: var(--senai-blue); }
+
+  /* Painel do Simulador */
+  .sim-panel { display: none; background: var(--card); padding: 22px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  .sim-panel.active { display: block; }
+  .sim-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+  .sim-header h2 { margin: 0; font-size: 1.25rem; color: var(--senai-blue); }
+  .badge { background: #dbeafe; color: var(--senai-dark); padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 0.85rem; }
+
+  /* Canvas */
+  .canvas-wrapper {
+    width: 100%; overflow-x: auto; border: 2px solid var(--border);
+    border-radius: 8px; background: #f8fafc; margin-bottom: 18px;
+  }
+  canvas { display: block; margin: 0 auto; }
+
+  /* Controles */
+  .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 720px) { .controls-grid { grid-template-columns: 1fr; } }
+
+  .control-box { background: #f8fafc; padding: 16px; border-radius: 8px; border: 1px solid var(--border); }
+  .control-box label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 0.9rem; color: var(--senai-dark); }
+  input[type="range"] { width: 100%; cursor: pointer; margin-bottom: 10px; accent-color: var(--senai-blue); }
+
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.action {
+    padding: 9px 14px; border: none; border-radius: 6px; font-weight: 600;
+    cursor: pointer; font-size: 0.9rem; transition: opacity 0.2s;
+  }
+  button.action:hover { opacity: 0.9; }
+  .btn-primary { background: var(--senai-blue); color: #fff; }
+  .btn-secondary { background: #475569; color: #fff; }
+  .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+
+  .answer-row { display: flex; gap: 8px; margin-top: 8px; }
+  input[type="text"] {
+    flex: 1; padding: 9px 12px; border: 2px solid var(--border); border-radius: 6px;
+    font-size: 1rem; font-weight: 600;
+  }
+  .feedback { margin-top: 10px; font-weight: 700; font-size: 0.95rem; min-height: 22px; }
+  .feedback.ok { color: var(--success); }
+  .feedback.err { color: var(--error); }
+  .gabarito-box {
+    margin-top: 10px; padding: 10px; background: #fef3c7; border-left: 4px solid #d97706;
+    border-radius: 4px; font-weight: 700; display: none;
+  }
+  footer { text-align: center; margin-top: 22px; color: #475569; font-size: 0.85rem; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="brand-area">
+      <div class="senai-logo">SENAI</div>
+      <div class="title-area">
+        <h1>Laboratório Virtual de Metrologia</h1>
+        <p class="agency">Agência SENAI Ernesto Jorge Talheimer — Itacoatiara-AM</p>
+        <p class="teacher">Docente: Valdenor Silva</p>
+      </div>
+    </div>
+    <div class="scoreboard">
+      <div class="score-item">Acertos<span id="scoreHits">0</span></div>
+      <div class="score-item">Tentativas<span id="scoreTotal">0</span></div>
+      <div class="score-item">Nota<span id="scorePct">0%</span></div>
+      <button class="btn-reset-score" onclick="resetScore()">Zerar</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('paq-05', this)">1. Paquímetro (0,05 mm)</button>
+    <button class="tab-btn" onclick="openTab('paq-02', this)">2. Paquímetro (0,02 mm)</button>
+    <button class="tab-btn" onclick="openTab('mic-mm', this)">3. Micrômetro (0,01 mm)</button>
+    <button class="tab-btn" onclick="openTab('paq-pol', this)">4. Polegada (1/128")</button>
+    <button class="tab-btn" onclick="openTab('rel-comp', this)">5. Relógio Comparador</button>
+  </div>
+
+  <!-- SIMULADOR 1: PAQUÍMETRO 0,05 mm -->
+  <div id="paq-05" class="sim-panel active">
+    <div class="sim-header">
+      <h2>Paquímetro Universal — Nônio de 20 Divisões</h2>
+      <span class="badge">Resolução: 0,05 mm</span>
+    </div>
+    <div class="canvas-wrapper">
+      <canvas id="canvasPaq05" width="960" height="210"></canvas>
+    </div>
+    <div class="controls-grid">
+      <div class="control-box">
+        <label>Movimentar Cursor:</label>
+        <input type="range" id="sliderPaq05" min="0" max="1000" value="247" oninput="updatePaq05()">
+        <div class="btn-group">
+          <button class="action btn-outline" onclick="stepPaq05(-1)">- 0,05 mm</button>
+          <button class="action btn-outline" onclick="stepPaq05(1)">+ 0,05 mm</button>
+          <button class="action btn-primary" onclick="randomPaq05()">Nova Medida Aleatória</button>
+        </div>
+      </div>
+      <div class="control-box">
+        <label>Resposta do Aluno (ex: 12,35):</label>
+        <div class="answer-row">
+          <input type="text" id="inputPaq05" placeholder="Digite em mm">
+          <button class="action btn-primary" onclick="checkPaq05()">Verificar</button>
+          <button class="action btn-secondary" onclick="toggleGab('gabPaq05')">Gabarito</button>
+        </div>
+        <div id="fbPaq05" class="feedback"></div>
+        <div id="gabPaq05" class="gabarito-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIMULADOR 2: PAQUÍMETRO 0,02 mm -->
+  <div id="paq-02" class="sim-panel">
+    <div class="sim-header">
+      <h2>Paquímetro Universal — Nônio de 50 Divisões</h2>
+      <span class="badge">Resolução: 0,02 mm</span>
+    </div>
+    <div class="canvas-wrapper">
+      <canvas id="canvasPaq02" width="960" height="210"></canvas>
+    </div>
+    <div class="controls-grid">
+      <div class="control-box">
+        <label>Movimentar Cursor:</label>
+        <input type="range" id="sliderPaq02" min="0" max="2000" value="618" oninput="updatePaq02()">
+        <div class="btn-group">
+          <button class="action btn-outline" onclick="stepPaq02(-1)">- 0,02 mm</button>
+          <button class="action btn-outline" onclick="stepPaq02(1)">+ 0,02 mm</button>
+          <button class="action btn-primary" onclick="randomPaq02()">Nova Medida Aleatória</button>
+        </div>
+      </div>
+      <div class="control-box">
+        <label>Resposta do Aluno (ex: 12,36):</label>
+        <div class="answer-row">
+          <input type="text" id="inputPaq02" placeholder="Digite em mm">
+          <button class="action btn-primary" onclick="checkPaq02()">Verificar</button>
+          <button class="action btn-secondary" onclick="toggleGab('gabPaq02')">Gabarito</button>
+        </div>
+        <div id="fbPaq02" class="feedback"></div>
+        <div id="gabPaq02" class="gabarito-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIMULADOR 3: MICRÔMETRO 0,01 mm -->
+  <div id="mic-mm" class="sim-panel">
+    <div class="sim-header">
+      <h2>Micrômetro Externo — Sistema Métrico</h2>
+      <span class="badge">Resolução: 0,01 mm (0 - 25 mm)</span>
+    </div>
+    <div class="canvas-wrapper">
+      <canvas id="canvasMicMm" width="960" height="240"></canvas>
+    </div>
+    <div class="controls-grid">
+      <div class="control-box">
+        <label>Girar Tambor:</label>
+        <input type="range" id="sliderMicMm" min="0" max="2500" value="834" oninput="updateMicMm()">
+        <div class="btn-group">
+          <button class="action btn-outline" onclick="stepMicMm(-1)">- 0,01 mm</button>
+          <button class="action btn-outline" onclick="stepMicMm(1)">+ 0,01 mm</button>
+          <button class="action btn-primary" onclick="randomMicMm()">Nova Medida Aleatória</button>
+        </div>
+      </div>
+      <div class="control-box">
+        <label>Resposta do Aluno (ex: 8,34):</label>
+        <div class="answer-row">
+          <input type="text" id="inputMicMm" placeholder="Digite em mm">
+          <button class="action btn-primary" onclick="checkMicMm()">Verificar</button>
+          <button class="action btn-secondary" onclick="toggleGab('gabMicMm')">Gabarito</button>
+        </div>
+        <div id="fbMicMm" class="feedback"></div>
+        <div id="gabMicMm" class="gabarito-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIMULADOR 4: PAQUÍMETRO POLEGADA FRACIONÁRIA 1/128" -->
+  <div id="paq-pol" class="sim-panel">
+    <div class="sim-header">
+      <h2>Paquímetro Universal — Polegada Fracionária</h2>
+      <span class="badge">Resolução: 1/128"</span>
+    </div>
+    <div class="canvas-wrapper">
+      <canvas id="canvasPaqPol" width="960" height="210"></canvas>
+    </div>
+    <div class="controls-grid">
+      <div class="control-box">
+        <label>Movimentar Cursor:</label>
+        <input type="range" id="sliderPaqPol" min="0" max="384" value="85" oninput="updatePaqPol()">
+        <div class="btn-group">
+          <button class="action btn-outline" onclick="stepPaqPol(-1)">- 1/128"</button>
+          <button class="action btn-outline" onclick="stepPaqPol(1)">+ 1/128"</button>
+          <button class="action btn-primary" onclick="randomPaqPol()">Nova Medida Aleatória</button>
+        </div>
+      </div>
+      <div class="control-box">
+        <label>Resposta do Aluno (ex: 5/8 ou 1 3/16):</label>
+        <div class="answer-row">
+          <input type="text" id="inputPaqPol" placeholder='Digite a fração (sem ")'>
+          <button class="action btn-primary" onclick="checkPaqPol()">Verificar</button>
+          <button class="action btn-secondary" onclick="toggleGab('gabPaqPol')">Gabarito</button>
+        </div>
+        <div id="fbPaqPol" class="feedback"></div>
+        <div id="gabPaqPol" class="gabarito-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIMULADOR 5: RELÓGIO COMPARADOR ANALÓGICO (0,01 mm) -->
+  <div id="rel-comp" class="sim-panel">
+    <div class="sim-header">
+      <h2>Relógio Comparador Analógico — Curso 0 a 10 mm</h2>
+      <span class="badge">Resolução: 0,01 mm (1 volta = 1,00 mm)</span>
+    </div>
+    <div class="canvas-wrapper">
+      <canvas id="canvasRelComp" width="960" height="360"></canvas>
+    </div>
+    <div class="controls-grid">
+      <div class="control-box">
+        <label>Deslocamento da Ponta de Contato (Haste):</label>
+        <input type="range" id="sliderRelComp" min="0" max="1000" value="342" oninput="updateRelComp()">
+        <div class="btn-group">
+          <button class="action btn-outline" onclick="stepRelComp(-1)">- 0,01 mm</button>
+          <button class="action btn-outline" onclick="stepRelComp(1)">+ 0,01 mm</button>
+          <button class="action btn-primary" onclick="randomRelComp()">Nova Medida Aleatória</button>
+        </div>
+      </div>
+      <div class="control-box">
+        <label>Resposta do Aluno (ex: 3,42):</label>
+        <div class="answer-row">
+          <input type="text" id="inputRelComp" placeholder="Digite em mm">
+          <button class="action btn-primary" onclick="checkRelComp()">Verificar</button>
+          <button class="action btn-secondary" onclick="toggleGab('gabRelComp')">Gabarito</button>
+        </div>
+        <div id="fbRelComp" class="feedback"></div>
+        <div id="gabRelComp" class="gabarito-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Agência SENAI Ernesto Jorge Talheimer — Itacoatiara-AM | Docente: Valdenor Silva</footer>
+</div>
+
+<script>
+  // Placar
+  let hits = 0;
+  let total = 0;
+
+  function registerResult(isCorrect) {
+    total++;
+    if (isCorrect) hits++;
+    document.getElementById('scoreHits').innerText = hits;
+    document.getElementById('scoreTotal').innerText = total;
+    const pct = total > 0 ? Math.round((hits / total) * 100) : 0;
+    document.getElementById('scorePct').innerText = pct + '%';
+  }
+
+  function resetScore() {
+    hits = 0; total = 0;
+    document.getElementById('scoreHits').innerText = '0';
+    document.getElementById('scoreTotal').innerText = '0';
+    document.getElementById('scorePct').innerText = '0%';
+  }
+
+  // Abas
+  function openTab(tabId, btn) {
+    document.querySelectorAll('.sim-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function toggleGab(id) {
+    const el = document.getElementById(id);
+    el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+  }
+
+  // =========================================================
+  // 1. PAQUÍMETRO 0,05 mm (20 divisões)
+  // =========================================================
+  function updatePaq05() {
+    const steps = parseInt(document.getElementById('sliderPaq05').value);
+    const val = (steps * 0.05).toFixed(2);
+    document.getElementById('gabPaq05').innerText = `Gabarito: ${val.replace('.', ',')} mm`;
+    document.getElementById('fbPaq05').innerText = '';
+    drawCaliperMetric('canvasPaq05', steps * 0.05, 20, 39, 14);
+  }
+  function stepPaq05(d) {
+    const sl = document.getElementById('sliderPaq05');
+    sl.value = Math.min(1000, Math.max(0, parseInt(sl.value) + d));
+    updatePaq05();
+  }
+  function randomPaq05() {
+    document.getElementById('sliderPaq05').value = Math.floor(Math.random() * 850);
+    document.getElementById('inputPaq05').value = '';
+    document.getElementById('gabPaq05').style.display = 'none';
+    updatePaq05();
+  }
+  function checkPaq05() {
+    const expected = parseFloat((parseInt(document.getElementById('sliderPaq05').value) * 0.05).toFixed(2));
+    const userVal = parseFloat(document.getElementById('inputPaq05').value.replace(',', '.').trim());
+    const fb = document.getElementById('fbPaq05');
+    if (!isNaN(userVal) && Math.abs(userVal - expected) < 0.001) {
+      fb.className = 'feedback ok'; fb.innerText = '✔ Correto! Excelente leitura.';
+      registerResult(true);
+    } else {
+      fb.className = 'feedback err'; fb.innerText = '✘ Incorreto. Observe o zero do nônio e o traço coincidente.';
+      registerResult(false);
+    }
+  }
+
+  // =========================================================
+  // 2. PAQUÍMETRO 0,02 mm (50 divisões)
+  // =========================================================
+  function updatePaq02() {
+    const steps = parseInt(document.getElementById('sliderPaq02').value);
+    const val = (steps * 0.02).toFixed(2);
+    document.getElementById('gabPaq02').innerText = `Gabarito: ${val.replace('.', ',')} mm`;
+    document.getElementById('fbPaq02').innerText = '';
+    drawCaliperMetric('canvasPaq02', steps * 0.02, 50, 49, 13.5);
+  }
+  function stepPaq02(d) {
+    const sl = document.getElementById('sliderPaq02');
+    sl.value = Math.min(2000, Math.max(0, parseInt(sl.value) + d));
+    updatePaq02();
+  }
+  function randomPaq02() {
+    document.getElementById('sliderPaq02').value = Math.floor(Math.random() * 1700);
+    document.getElementById('inputPaq02').value = '';
+    document.getElementById('gabPaq02').style.display = 'none';
+    updatePaq02();
+  }
+  function checkPaq02() {
+    const expected = parseFloat((parseInt(document.getElementById('sliderPaq02').value) * 0.02).toFixed(2));
+    const userVal = parseFloat(document.getElementById('inputPaq02').value.replace(',', '.').trim());
+    const fb = document.getElementById('fbPaq02');
+    if (!isNaN(userVal) && Math.abs(userVal - expected) < 0.001) {
+      fb.className = 'feedback ok'; fb.innerText = '✔ Correto! Precisão de 0,02 mm dominada.';
+      registerResult(true);
+    } else {
+      fb.className = 'feedback err'; fb.innerText = '✘ Incorreto. Cada traço do nônio vale 0,02 mm.';
+      registerResult(false);
+    }
+  }
+
+  function drawCaliperMetric(canvasId, mm, divisions, spanMm, pxPerMm) {
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const startX = 50;
+    const scaleY = 85;
+    const maxMm = Math.floor((canvas.width - 100) / pxPerMm);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(20, 35, canvas.width - 40, 50);
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(20, 35, canvas.width - 40, 50);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+
+    for (let i = 0; i <= maxMm; i++) {
+      const x = startX + i * pxPerMm;
+      const isTen = i % 10 === 0;
+      const isFive = i % 5 === 0;
+      const h = isTen ? 22 : (isFive ? 16 : 10);
+      ctx.beginPath();
+      ctx.moveTo(x, scaleY);
+      ctx.lineTo(x, scaleY - h);
+      ctx.stroke();
+      if (isTen) ctx.fillText(i.toString(), x, scaleY - 26);
+    }
+
+    const nonioStart = startX + mm * pxPerMm;
+    const nonioSpanPx = spanMm * pxPerMm;
+    const divPx = nonioSpanPx / divisions;
+
+    ctx.fillStyle = 'rgba(203, 213, 225, 0.93)';
+    ctx.fillRect(nonioStart - 14, scaleY, nonioSpanPx + 28, 68);
+    ctx.strokeStyle = '#004b8d';
+    ctx.strokeRect(nonioStart - 14, scaleY, nonioSpanPx + 28, 68);
+
+    ctx.fillStyle = '#004b8d';
+    ctx.font = 'bold 11px sans-serif';
+    const labelStep = divisions === 20 ? 2 : 5;
+
+    for (let j = 0; j <= divisions; j++) {
+      const x = nonioStart + j * divPx;
+      const isMajor = j % labelStep === 0;
+      const h = isMajor ? 20 : 12;
+      ctx.beginPath();
+      ctx.moveTo(x, scaleY);
+      ctx.lineTo(x, scaleY + h);
+      ctx.stroke();
+      if (isMajor) {
+        const label = divisions === 20 ? (j / 2).toString() : (j / 5).toString();
+        ctx.fillText(label, x, scaleY + 35);
+      }
+    }
+  }
+
+  // =========================================================
+  // 3. MICRÔMETRO MILÍMETRO (0,01 mm)
+  // =========================================================
+  function updateMicMm() {
+    const steps = parseInt(document.getElementById('sliderMicMm').value);
+    const val = (steps * 0.01).toFixed(2);
+    document.getElementById('gabMicMm').innerText = `Gabarito: ${val.replace('.', ',')} mm`;
+    document.getElementById('fbMicMm').innerText = '';
+    drawMicMm(steps * 0.01);
+  }
+  function stepMicMm(d) {
+    const sl = document.getElementById('sliderMicMm');
+    sl.value = Math.min(2500, Math.max(0, parseInt(sl.value) + d));
+    updateMicMm();
+  }
+  function randomMicMm() {
+    document.getElementById('sliderMicMm').value = Math.floor(Math.random() * 2500);
+    document.getElementById('inputMicMm').value = '';
+    document.getElementById('gabMicMm').style.display = 'none';
+    updateMicMm();
+  }
+  function checkMicMm() {
+    const expected = parseFloat((parseInt(document.getElementById('sliderMicMm').value) * 0.01).toFixed(2));
+    const userVal = parseFloat(document.getElementById('inputMicMm').value.replace(',', '.').trim());
+    const fb = document.getElementById('fbMicMm');
+    if (!isNaN(userVal) && Math.abs(userVal - expected) < 0.001) {
+      fb.className = 'feedback ok'; fb.innerText = '✔ Correto! Leitura exata no micrômetro.';
+      registerResult(true);
+    } else {
+      fb.className = 'feedback err'; fb.innerText = '✘ Incorreto. Confira se o traço de 0,50 mm está visível na bainha.';
+      registerResult(false);
+    }
+  }
+
+  function drawMicMm(mm) {
+    const canvas = document.getElementById('canvasMicMm');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const startX = 130;
+    const centerY = 120;
+    const pxPerMm = 18;
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(startX - 20, centerY - 45, 480, 90);
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(startX - 20, centerY - 45, 480, 90);
+
+    ctx.beginPath();
+    ctx.moveTo(startX, centerY);
+    ctx.lineTo(startX + 460, centerY);
+    ctx.stroke();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+
+    for (let i = 0; i <= 25; i++) {
+      const x = startX + i * pxPerMm;
+      ctx.beginPath();
+      ctx.moveTo(x, centerY);
+      ctx.lineTo(x, centerY - (i % 5 === 0 ? 22 : 14));
+      ctx.stroke();
+      if (i % 5 === 0) ctx.fillText(i.toString(), x, centerY - 26);
+
+      if (i < 25) {
+        const xHalf = x + pxPerMm / 2;
+        ctx.beginPath();
+        ctx.moveTo(xHalf, centerY);
+        ctx.lineTo(xHalf, centerY + 15);
+        ctx.stroke();
+      }
+    }
+
+    const tamborX = startX + mm * pxPerMm;
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.moveTo(tamborX, centerY - 52);
+    ctx.lineTo(tamborX + 25, centerY - 68);
+    ctx.lineTo(tamborX + 260, centerY - 68);
+    ctx.lineTo(tamborX + 260, centerY + 68);
+    ctx.lineTo(tamborX + 25, centerY + 68);
+    ctx.lineTo(tamborX, centerY + 52);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#004b8d';
+    ctx.stroke();
+
+    const hundredths = Math.round((mm * 100) % 50);
+    const pxPerDiv = 6.5;
+
+    ctx.fillStyle = '#004b8d';
+    ctx.textAlign = 'left';
+    for (let k = -12; k <= 12; k++) {
+      let divVal = (hundredths + k) % 50;
+      if (divVal < 0) divVal += 50;
+      const y = centerY - k * pxPerDiv;
+      if (y > centerY - 62 && y < centerY + 62) {
+        const isFive = divVal % 5 === 0;
+        ctx.beginPath();
+        ctx.moveTo(tamborX + 12, y);
+        ctx.lineTo(tamborX + (isFive ? 32 : 24), y);
+        ctx.stroke();
+        if (isFive) ctx.fillText(divVal.toString().padStart(2, '0'), tamborX + 36, y + 4);
+      }
+    }
+  }
+
+  // =========================================================
+  // 4. PAQUÍMETRO POLEGADA FRACIONÁRIA (1/128")
+  // =========================================================
+  function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+  function formatInch(total128) {
+    if (total128 === 0) return '0';
+    const whole = Math.floor(total128 / 128);
+    const rem = total128 % 128;
+    if (rem === 0) return `${whole}`;
+    const divisor = gcd(rem, 128);
+    const num = rem / divisor;
+    const den = 128 / divisor;
+    return whole > 0 ? `${whole} ${num}/${den}` : `${num}/${den}`;
+  }
+
+  function updatePaqPol() {
+    const steps = parseInt(document.getElementById('sliderPaqPol').value);
+    document.getElementById('gabPaqPol').innerText = `Gabarito: ${formatInch(steps)}"`;
+    document.getElementById('fbPaqPol').innerText = '';
+    drawPaqPol(steps);
+  }
+  function stepPaqPol(d) {
+    const sl = document.getElementById('sliderPaqPol');
+    sl.value = Math.min(384, Math.max(0, parseInt(sl.value) + d));
+    updatePaqPol();
+  }
+  function randomPaqPol() {
+    document.getElementById('sliderPaqPol').value = Math.floor(Math.random() * 320);
+    document.getElementById('inputPaqPol').value = '';
+    document.getElementById('gabPaqPol').style.display = 'none';
+    updatePaqPol();
+  }
+  function checkPaqPol() {
+    const expected = formatInch(parseInt(document.getElementById('sliderPaqPol').value));
+    const userVal = document.getElementById('inputPaqPol').value.replace('"', '').trim().replace(/\s+/g, ' ');
+    const fb = document.getElementById('fbPaqPol');
+    if (userVal === expected) {
+      fb.className = 'feedback ok'; fb.innerText = '✔ Correto! Fração simplificada perfeitamente.';
+      registerResult(true);
+    } else {
+      fb.className = 'feedback err'; fb.innerText = '✘ Incorreto. Lembre-se de simplificar a fração até um numerador ímpar.';
+      registerResult(false);
+    }
+  }
+
+  function drawPaqPol(steps128) {
+    const canvas = document.getElementById('canvasPaqPol');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const pxPerInch = 224;
+    const pxPer16 = pxPerInch / 16;
+    const startX = 60;
+    const scaleY = 85;
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(20, 35, canvas.width - 40, 50);
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(20, 35, canvas.width - 40, 50);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+
+    for (let i = 0; i <= 58; i++) {
+      const x = startX + i * pxPer16;
+      const isInch = i % 16 === 0;
+      const isHalf = i % 8 === 0;
+      const isQuarter = i % 4 === 0;
+      const h = isInch ? 24 : (isHalf ? 18 : (isQuarter ? 14 : 9));
+      ctx.beginPath();
+      ctx.moveTo(x, scaleY);
+      ctx.lineTo(x, scaleY - h);
+      ctx.stroke();
+      if (isInch) ctx.fillText((i / 16) + '"', x, scaleY - 28);
+    }
+
+    const nonioStart = startX + (steps128 / 128) * pxPerInch;
+    const nonioSpanPx = 7 * pxPer16;
+    const divPx = nonioSpanPx / 8;
+
+    ctx.fillStyle = 'rgba(203, 213, 225, 0.93)';
+    ctx.fillRect(nonioStart - 15, scaleY, nonioSpanPx + 30, 65);
+    ctx.strokeStyle = '#004b8d';
+    ctx.strokeRect(nonioStart - 15, scaleY, nonioSpanPx + 30, 65);
+
+    ctx.fillStyle = '#004b8d';
+    ctx.font = 'bold 12px sans-serif';
+    for (let j = 0; j <= 8; j++) {
+      const x = nonioStart + j * divPx;
+      const isMajor = j % 4 === 0;
+      ctx.beginPath();
+      ctx.moveTo(x, scaleY);
+      ctx.lineTo(x, scaleY + (isMajor ? 20 : 13));
+      ctx.stroke();
+      if (j === 0 || j === 4 || j === 8) ctx.fillText(j.toString(), x, scaleY + 35);
+    }
+  }
+
+  // =========================================================
+  // 5. RELÓGIO COMPARADOR ANALÓGICO (0,01 mm | 0 - 10 mm)
+  // =========================================================
+  function updateRelComp() {
+    const steps = parseInt(document.getElementById('sliderRelComp').value);
+    const val = (steps * 0.01).toFixed(2);
+    const wholeMm = Math.floor(steps / 100);
+    const hundredths = steps % 100;
+    document.getElementById('gabRelComp').innerText =
+      `Gabarito: ${val.replace('.', ',')} mm (${wholeMm} volta(s) no conta-voltas + ${hundredths.toString().padStart(2, '0')} centésimos)`;
+    document.getElementById('fbRelComp').innerText = '';
+    drawRelComp(steps);
+  }
+  function stepRelComp(d) {
+    const sl = document.getElementById('sliderRelComp');
+    sl.value = Math.min(1000, Math.max(0, parseInt(sl.value) + d));
+    updateRelComp();
+  }
+  function randomRelComp() {
+    document.getElementById('sliderRelComp').value = Math.floor(Math.random() * 1000);
+    document.getElementById('inputRelComp').value = '';
+    document.getElementById('gabRelComp').style.display = 'none';
+    updateRelComp();
+  }
+  function checkRelComp() {
+    const expected = parseFloat((parseInt(document.getElementById('sliderRelComp').value) * 0.01).toFixed(2));
+    const userVal = parseFloat(document.getElementById('inputRelComp').value.replace(',', '.').trim());
+    const fb = document.getElementById('fbRelComp');
+    if (!isNaN(userVal) && Math.abs(userVal - expected) < 0.001) {
+      fb.className = 'feedback ok'; fb.innerText = '✔ Correto! Leitura exata no relógio comparador.';
+      registerResult(true);
+    } else {
+      fb.className = 'feedback err'; fb.innerText = '✘ Incorreto. Some os milímetros inteiros do mostrador menor com os centésimos do mostrador maior.';
+      registerResult(false);
+    }
+  }
+
+  function drawRelComp(steps) {
+    const canvas = document.getElementById('canvasRelComp');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const cx = 360;
+    const cy = 165;
+    const radius = 135;
+
+    // Haste superior e fuso inferior (ponta de contato animada)
+    const liftPx = (steps / 1000) * 35; // deslocamento visual da haste
+    ctx.fillStyle = '#94a3b8';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.5;
+
+    // Tampa superior da haste
+    ctx.fillRect(cx - 10, 8 - liftPx, 20, 26);
+    ctx.strokeRect(cx - 10, 8 - liftPx, 20, 26);
+
+    // Cano guia inferior
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(cx - 14, cy + radius - 4, 28, 22);
+    ctx.strokeRect(cx - 14, cy + radius - 4, 28, 22);
+
+    // Fuso móvel e ponta esférica
+    const tipBottomY = 352 - liftPx;
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(cx - 6, cy + radius + 18, 12, tipBottomY - (cy + radius + 18));
+    ctx.strokeRect(cx - 6, cy + radius + 18, 12, tipBottomY - (cy + radius + 18));
+
+    ctx.beginPath();
+    ctx.arc(cx, tipBottomY, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#e30613';
+    ctx.fill();
+    ctx.stroke();
+
+    // Caixa externa metálica do relógio
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius + 12, 0, Math.PI * 2);
+    ctx.fillStyle = '#475569';
+    ctx.fill();
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Mostrador branco principal
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = '#004b8d';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Marcação institucional no mostrador
+    ctx.fillStyle = '#004b8d';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('SENAI', cx, cy + 42);
+    ctx.fillStyle = '#475569';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('0,01 mm', cx, cy + 56);
+    ctx.fillText('0 - 10 mm', cx, cy + 70);
+
+    // 100 divisões no mostrador principal
+    for (let i = 0; i < 100; i++) {
+      const angle = (i / 100) * Math.PI * 2 - Math.PI / 2;
+      const isTen = i % 10 === 0;
+      const isFive = i % 5 === 0;
+      const innerR = isTen ? radius - 18 : (isFive ? radius - 13 : radius - 8);
+      const outerR = radius - 2;
+
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(angle) * innerR, cy + Math.sin(angle) * innerR);
+      ctx.lineTo(cx + Math.cos(angle) * outerR, cy + Math.sin(angle) * outerR);
+      ctx.strokeStyle = isTen ? '#0f172a' : '#64748b';
+      ctx.lineWidth = isTen ? 2 : 1;
+      ctx.stroke();
+
+      if (isTen) {
+        const labelR = radius - 30;
+        const lx = cx + Math.cos(angle) * labelR;
+        const ly = cy + Math.sin(angle) * labelR + 4;
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillText(i.toString(), lx, ly);
+      }
+    }
+
+    // Mostrador secundário (Conta-voltas: 0 a 10 mm)
+    const subX = cx - 42;
+    const subY = cy - 32;
+    const subR = 34;
+
+    ctx.beginPath();
+    ctx.arc(subX, subY, subR, 0, Math.PI * 2);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fill();
+    ctx.strokeStyle = '#004b8d';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    for (let m = 0; m < 10; m++) {
+      const a = (m / 10) * Math.PI * 2 - Math.PI / 2;
+      ctx.beginPath();
+      ctx.moveTo(subX + Math.cos(a) * (subR - 6), subY + Math.sin(a) * (subR - 6));
+      ctx.lineTo(subX + Math.cos(a) * (subR - 1), subY + Math.sin(a) * (subR - 1));
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      const tx = subX + Math.cos(a) * (subR - 13);
+      const ty = subY + Math.sin(a) * (subR - 13) + 3;
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.fillText(m.toString(), tx, ty);
+    }
+
+    // Ponteiro menor (Conta-voltas)
+    const subAngle = (steps / 1000) * Math.PI * 2 - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(subX, subY);
+    ctx.lineTo(subX + Math.cos(subAngle) * (subR - 7), subY + Math.sin(subAngle) * (subR - 7));
+    ctx.strokeStyle = '#e30613';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(subX, subY, 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+
+    // Ponteiro principal (Centésimos)
+    const mainAngle = ((steps % 100) / 100) * Math.PI * 2 - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - Math.cos(mainAngle) * 24, cy - Math.sin(mainAngle) * 24);
+    ctx.lineTo(cx + Math.cos(mainAngle) * (radius - 10), cy + Math.sin(mainAngle) * (radius - 10));
+    ctx.strokeStyle = '#004b8d';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#e30613';
+    ctx.fill();
+
+    // Legenda didática lateral dentro do canvas
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#004b8d';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('Como realizar a leitura:', 560, 85);
+
+    ctx.fillStyle = '#334155';
+    ctx.font = '13px sans-serif';
+    ctx.fillText('1. Observe o mostrador menor (conta-voltas):', 560, 118);
+    ctx.fillText('   Cada divisão vale 1,00 mm (1 volta completa).', 560, 138);
+    ctx.fillText('2. Observe o ponteiro grande (mostrador maior):', 560, 172);
+    ctx.fillText('   Cada traço equivale a 0,01 mm.', 560, 192);
+    ctx.fillText('3. Some os milímetros inteiros com os centésimos.', 560, 226);
+
+    ctx.fillStyle = '#e30613';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('Dica: Quando o ponteiro menor estiver próximo', 560, 265);
+    ctx.fillText('de um número, verifique se o ponteiro grande já', 560, 283);
+    ctx.fillText('passou pelo zero (0) para fechar o milímetro.', 560, 301);
+  }
+
+  // Inicialização
+  updatePaq05();
+  updatePaq02();
+  updateMicMm();
+  updatePaqPol();
+  updateRelComp();
+</script>
+</body>
+</html>
