@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador Virtual de Motores Diesel - SENAI Itacoatiara AM</title>
+<style>
+  :root {
+    --senai-blue: #004587;
+    --senai-dark: #002b55;
+    --senai-light: #0066cc;
+    --senai-accent: #f37021;
+    --bg-gray: #f0f4f8;
+    --card-bg: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --warning: #d97706;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-gray);
+    color: var(--text-main);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, var(--senai-dark) 0%, var(--senai-blue) 100%);
+    color: #fff;
+    padding: 18px 24px;
+    border-bottom: 4px solid var(--senai-accent);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .header-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .senai-badge {
+    background: #fff;
+    color: var(--senai-blue);
+    font-weight: 900;
+    font-size: 1.5rem;
+    padding: 4px 14px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+  .header-title h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .header-title p {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+  }
+  .docente-box {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 10px 16px;
+    border-radius: 8px;
+    text-align: right;
+  }
+  .docente-box span {
+    display: block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #93c5fd;
+  }
+  .docente-box strong {
+    font-size: 1.05rem;
+    color: #fff;
+  }
+  main {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 16px 40px;
+  }
+  .engine-selector-bar {
+    background: var(--card-bg);
+    padding: 16px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+  .engine-selector-bar label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--senai-blue);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .engine-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .engine-btn {
+    background: #f8fafc;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .engine-btn:hover {
+    border-color: var(--senai-light);
+    background: #eff6ff;
+  }
+  .engine-btn.active {
+    border-color: var(--senai-blue);
+    background: #eff6ff;
+    box-shadow: 0 0 0 2px rgba(0,69,135,0.2);
+  }
+  .engine-btn .model {
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--senai-blue);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .engine-btn .serial {
+    font-family: monospace;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+  .tag-pill {
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    background: var(--senai-blue);
+    color: #fff;
+  }
+  .tag-pill.asp { background: #64748b; }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .tab-btn {
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { background: #e2e8f0; }
+  .tab-btn.active {
+    background: var(--senai-blue);
+    color: #fff;
+    border-color: var(--senai-blue);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 1.2rem;
+    color: var(--senai-blue);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  /* Plaqueta Metalica */
+  .nameplate {
+    background: linear-gradient(145deg, #d1d5db, #9ca3af);
+    border: 3px solid #4b5563;
+    border-radius: 8px;
+    padding: 16px;
+    max-width: 520px;
+    margin: 0 auto 20px;
+    box-shadow: inset 0 1px 3px rgba(255,255,255,0.8), 0 4px 10px rgba(0,0,0,0.2);
+    font-family: "Courier New", Courier, monospace;
+    color: #111827;
+    position: relative;
+  }
+  .nameplate-header {
+    text-align: center;
+    font-weight: 900;
+    font-size: 1.05rem;
+    letter-spacing: 1px;
+    border-bottom: 2px solid #374151;
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+  }
+  .nameplate-sub {
+    text-align: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .nameplate-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    background: rgba(255,255,255,0.45);
+    padding: 6px 10px;
+    border: 1px solid #6b7280;
+    border-radius: 4px;
+  }
+  .nameplate-label {
+    width: 110px;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+  .nameplate-val {
+    font-size: 1.15rem;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+  }
+
+  .specs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .spec-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 12px;
+    border-radius: 8px;
+  }
+  .spec-item span {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .spec-item strong {
+    font-size: 1.05rem;
+    color: var(--text-main);
+  }
+
+  /* Tabela Comparativa */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  th, td {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  th {
+    background: var(--senai-blue);
+    color: #fff;
+    font-weight: 700;
+  }
+  tr:nth-child(even) { background: #f8fafc; }
+
+  /* Ciclo 4 Tempos */
+  .cycle-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 16px;
+    background: #f8fafc;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .btn {
+    background: var(--senai-blue);
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .btn:hover { background: var(--senai-light); }
+  .btn.secondary { background: #475569; }
+  .btn.accent { background: var(--senai-accent); }
+  .cylinders-stage {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .cyl-box {
+    background: #f1f5f9;
+    border: 2px solid #94a3b8;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+  .cyl-title {
+    font-weight: 800;
+    color: var(--senai-blue);
+    margin-bottom: 6px;
+  }
+  .chamber {
+    width: 74px;
+    height: 120px;
+    margin: 0 auto 8px;
+    background: #cbd5e1;
+    border: 3px solid #334155;
+    border-radius: 6px 6px 2px 2px;
+    position: relative;
+    overflow: hidden;
+  }
+  .combustion-gas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 40px;
+    transition: background-color 0.1s;
+  }
+  .piston {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    height: 36px;
+    background: linear-gradient(to bottom, #64748b, #334155);
+    border-top: 4px solid #0f172a;
+    border-radius: 3px;
+  }
+  .stroke-label {
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 3px 6px;
+    border-radius: 4px;
+    display: inline-block;
+    width: 100%;
+  }
+
+  /* Regulagem de Valvulas */
+  .valve-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .valve-card {
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    background: #f8fafc;
+    text-align: center;
+  }
+  .valve-card.ready {
+    border-color: var(--success);
+    background: #f0fdf4;
+  }
+  .valve-status {
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin: 6px 0;
+    padding: 4px;
+    border-radius: 4px;
+  }
+  .status-open { background: #dcfce7; color: #166534; }
+  .status-closed { background: #fee2e2; color: #991b1b; }
+
+  /* Torqueamento de Cabecote */
+  .torque-header-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+  .stage-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .stage-pill {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text-muted);
+  }
+  .stage-pill.active {
+    background: var(--senai-blue);
+    color: #fff;
+    border-color: var(--senai-blue);
+  }
+  .stage-pill.done {
+    background: var(--success);
+    color: #fff;
+    border-color: var(--success);
+  }
+  .head-block-container {
+    background: #334155;
+    border: 4px solid #1e293b;
+    border-radius: 12px;
+    padding: 20px 14px;
+    overflow-x: auto;
+    margin-bottom: 14px;
+  }
+  .head-direction-labels {
+    display: flex;
+    justify-content: space-between;
+    color: #94a3b8;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    padding: 0 8px;
+  }
+  .bolts-grid {
+    display: grid;
+    gap: 10px;
+    justify-content: center;
+  }
+  .bolt-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 3px solid #94a3b8;
+    background: #64748b;
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s, background 0.2s;
+    margin: 0 auto;
+  }
+  .bolt-btn:hover { transform: scale(1.1); border-color: #fff; }
+  .bolt-btn.torqued {
+    background: var(--success);
+    border-color: #bbf7d0;
+    color: #fff;
+  }
+  .bolt-btn.error-shake {
+    background: var(--danger);
+    border-color: #fecaca;
+    animation: shake 0.3s;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  .feedback-banner {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin-bottom: 12px;
+    background: #f8fafc;
+    border-left: 5px solid var(--senai-blue);
+  }
+  .feedback-banner.err {
+    background: #fef2f2;
+    border-left-color: var(--danger);
+    color: #991b1b;
+  }
+  .feedback-banner.ok {
+    background: #f0fdf4;
+    border-left-color: var(--success);
+    color: #166534;
+  }
+
+  /* Diagnostico */
+  .diag-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 700px) {
+    .diag-box { grid-template-columns: 1fr; }
+    .docente-box { text-align: left; width: 100%; }
+  }
+  .symptom-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 12px;
+    margin-bottom: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .symptom-btn.active, .symptom-btn:hover {
+    background: #eff6ff;
+    border-color: var(--senai-blue);
+    color: var(--senai-blue);
+  }
+  .diag-result {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .diag-result ul {
+    margin-left: 18px;
+    margin-top: 8px;
+  }
+  .diag-result li { margin-bottom: 6px; }
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+    background: #fff;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-container">
+    <div class="header-title">
+      <div class="senai-badge">SENAI</div>
+      <h1>Simulador Virtual de Motores Diesel Mercedes-Benz</h1>
+      <p>Agência SENAI Ernesto Jorge Talheimer — Itacoatiara - AM</p>
+    </div>
+    <div class="docente-box">
+      <span>Docente Responsável</span>
+      <strong>Prof. Valdenor Silva</strong>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Seletor de Motores das Plaquetas -->
+  <section class="engine-selector-bar">
+    <label>1. Selecione o Motor Identificado na Plaqueta da Oficina:</label>
+    <div class="engine-buttons" id="engineButtons"></div>
+  </section>
+
+  <!-- Navegação de Módulos -->
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="tab-specs">Ficha Técnica & Plaqueta</button>
+    <button class="tab-btn" data-tab="tab-cycle">Ciclo 4 Tempos & Ordem de Injeção</button>
+    <button class="tab-btn" data-tab="tab-valves">Regulagem de Válvulas</button>
+    <button class="tab-btn" data-tab="tab-torque">Torqueamento de Cabeçote</button>
+    <button class="tab-btn" data-tab="tab-diag">Diagnóstico de Falhas</button>
+  </nav>
+
+  <!-- ABA 1: FICHA TÉCNICA -->
+  <section id="tab-specs" class="tab-panel active">
+    <div class="card">
+      <h2>Leitura da Plaqueta de Identificação do Bloco</h2>
+      <div class="nameplate">
+        <div class="nameplate-header">MERCEDES-BENZ DO BRASIL S.A.</div>
+        <div class="nameplate-sub">SÃO BERNARDO DO CAMPO - SP • INDÚSTRIA BRASILEIRA</div>
+        <div class="nameplate-row">
+          <div class="nameplate-label">TIPO / TYP:</div>
+          <div class="nameplate-val" id="np-type">OM 352A</div>
+        </div>
+        <div class="nameplate-row">
+          <div class="nameplate-label">MOTOR Nº:</div>
+          <div class="nameplate-val" id="np-serial">344.937-10-714237</div>
+        </div>
+      </div>
+
+      <div class="specs-grid" id="specsGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>Tabela Comparativa dos Motores do Laboratório SENAI</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Modelo</th>
+              <th>Nº do Motor (Plaqueta)</th>
+              <th>Cilindros</th>
+              <th>Cilindrada</th>
+              <th>Aspiração</th>
+              <th>Ordem Injeção</th>
+              <th>Folga Adm. (Frio)</th>
+              <th>Folga Esc. (Frio)</th>
+            </tr>
+          </thead>
+          <tbody id="compTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 2: CICLO 4 TEMPOS -->
+  <section id="tab-cycle" class="tab-panel">
+    <div class="card">
+      <h2>Simulação Dinâmica: Ciclo Diesel 4 Tempos e Ordem de Injeção</h2>
+      <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;">
+        Observe o movimento sincronizado dos pistões de acordo com a árvore de manivelas e a ordem de injeção (<strong id="cycleOrderText">1 - 5 - 3 - 6 - 2 - 4</strong>).
+      </p>
+      <div class="cycle-controls">
+        <button class="btn" id="btnPlayPause">Pausar Simulação</button>
+        <button class="btn secondary" id="btnStepAngle">Avançar +45° Virabrequim</button>
+        <div style="margin-left:auto; font-weight:800; color:var(--senai-blue);">
+          Ângulo do Virabrequim: <span id="crankAngleDisplay">0°</span> / 720°
+        </div>
+      </div>
+      <div class="cylinders-stage" id="cylindersStage"></div>
+    </div>
+  </section>
+
+  <!-- ABA 3: REGULAGEM DE VÁLVULAS -->
+  <section id="tab-valves" class="tab-panel">
+    <div class="card">
+      <h2>Procedimento Prático: Regulagem de Válvulas (Método do Balanço)</h2>
+      <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:14px;">
+        Posicione um cilindro em <strong>Balanço</strong> (final de escapamento / início de admissão) para liberar a regulagem das válvulas do seu cilindro par em <strong>Compressão (PMS)</strong>.
+      </p>
+      <div class="cycle-controls">
+        <span style="font-weight:700;">Girar motor até cilindro em balanço:</span>
+        <div id="balanceButtons" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+      </div>
+      <div style="background:#eff6ff; padding:12px; border-radius:8px; border:1px solid #bfdbfe; margin-bottom:14px;">
+        <strong>Especificação de Lâmina (Motor Frio):</strong>
+        Admissão = <span id="valAdmSpec" style="color:var(--senai-blue); font-weight:800;">0,20 mm</span> |
+        Escapamento = <span id="valEscSpec" style="color:var(--senai-accent); font-weight:800;">0,30 mm</span>
+      </div>
+      <div class="valve-grid" id="valveGrid"></div>
+    </div>
+  </section>
+
+  <!-- ABA 4: TORQUEAMENTO DE CABEÇOTE -->
+  <section id="tab-torque" class="tab-panel">
+    <div class="card">
+      <h2>Prática de Oficina: Sequência e Etapas de Torqueamento do Cabeçote</h2>
+      <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;">
+        Clique nos parafusos seguindo rigorosamente a <strong>ordem espiral do centro para as extremidades</strong>. Comprimento máximo permitido dos parafusos novos/reutilizados: <strong>112,0 mm</strong>.
+      </p>
+
+      <div class="torque-header-bar">
+        <div class="stage-pills" id="stagePills"></div>
+        <button class="btn secondary" id="btnResetTorque">Reiniciar Torqueamento</button>
+      </div>
+
+      <div class="feedback-banner" id="torqueFeedback">
+        Etapa 1 (60 Nm): Clique no parafuso nº 1 no centro do cabeçote para iniciar.
+      </div>
+
+      <div class="head-block-container">
+        <div class="head-direction-labels">
+          <span>◀ Frente do Motor (Ventilador / Polia)</span>
+          <span id="boltCountLabel">Cabeçote 6 Cilindros — 26 Parafusos</span>
+          <span>Volante do Motor (Traseira) ▶</span>
+        </div>
+        <div class="bolts-grid" id="boltsGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 5: DIAGNÓSTICO -->
+  <section id="tab-diag" class="tab-panel">
+    <div class="card">
+      <h2>Diagnóstico Técnico de Falhas em Motores Diesel</h2>
+      <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:14px;">
+        Selecione um sintoma apresentado na bancada de testes para analisar as causas prováveis e ações corretivas segundo o manual Mercedes-Benz:
+      </p>
+      <div class="diag-box">
+        <div id="symptomList"></div>
+        <div class="diag-result" id="diagResult"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <strong>SENAI — Agência SENAI Ernesto Jorge Talheimer • Itacoatiara - AM</strong><br>
+  Material Didático Interativo • Docente: Prof. Valdenor Silva
+</footer>
+
+<script>
+const ENGINES = [
+  {
+    id: "om352a",
+    model: "OM 352A",
+    serial: "344.937-10-714237",
+    cylinders: 6,
+    displacement: "5.675 cm³ (5,7 L)",
+    aspiration: "Turboalimentado",
+    power: "156 cv a 2.800 rpm",
+    order: [1, 5, 3, 6, 2, 4],
+    pairs: { 1: 6, 6: 1, 5: 2, 2: 5, 3: 4, 4: 3 },
+    admClearance: "0,20 mm",
+    escClearance: "0,30 mm",
+    bolts: 26
+  },
+  {
+    id: "om366",
+    model: "OM 366",
+    serial: "376.909-10-097654",
+    cylinders: 6,
+    displacement: "5.958 cm³ (6,0 L)",
+    aspiration: "Aspirado Natural",
+    power: "136 cv a 2.800 rpm",
+    order: [1, 5, 3, 6, 2, 4],
+    pairs: { 1: 6, 6: 1, 5: 2, 2: 5, 3: 4, 4: 3 },
+    admClearance: "0,40 mm",
+    escClearance: "0,60 mm",
+    bolts: 26
+  },
+  {
+    id: "om364a",
+    model: "OM 364 A",
+    serial: "374.950-10-176729",
+    cylinders: 4,
+    displacement: "3.972 cm³ (4,0 L)",
+    aspiration: "Turboalimentado",
+    power: "115 cv a 2.800 rpm",
+    order: [1, 3, 4, 2],
+    pairs: { 1: 4, 4: 1, 3: 2, 2: 3 },
+    admClearance: "0,40 mm",
+    escClearance: "0,60 mm",
+    bolts: 18
+  },
+  {
+    id: "om366a",
+    model: "OM 366 A",
+    serial: "376.953-10-032490",
+    cylinders: 6,
+    displacement: "5.958 cm³ (6,0 L)",
+    aspiration: "Turboalimentado",
+    power: "186 cv a 2.600 rpm",
+    order: [1, 5, 3, 6, 2, 4],
+    pairs: { 1: 6, 6: 1, 5: 2, 2: 5, 3: 4, 4: 3 },
+    admClearance: "0,40 mm",
+    escClearance: "0,60 mm",
+    bolts: 26
+  }
+];
+
+const TORQUE_STAGES = [
+  { step: 1, label: "1ª Etapa: 60 Nm (6 kgf.m)" },
+  { step: 2, label: "2ª Etapa: 90 Nm (9 kgf.m)" },
+  { step: 3, label: "3ª Etapa: 120–130 Nm (12–13 kgf.m)" },
+  { step: 4, label: "4ª Etapa: Aperto Angular +90°" }
+];
+
+// Mapas de sequência espiral do centro para as extremidades (6 cil = 26 parafusos; 4 cil = 18 parafusos)
+// Cada item define a posição visual [linha, coluna] e o número oficial de aperto (seq)
+const BOLT_LAYOUT_6CYL = [
+  // Linha 1 (Lado Coletor Escape - topo)
+  { seq: 25, r: 1, c: 1 }, { seq: 17, r: 1, c: 2 }, { seq: 9, r: 1, c: 3 },
+  { seq: 1,  r: 1, c: 4 }, { seq: 5,  r: 1, c: 5 }, { seq: 13, r: 1, c: 6 }, { seq: 21, r: 1, c: 7 },
+  // Linha 2 (Centro Superior)
+  { seq: 26, r: 2, c: 1 }, { seq: 18, r: 2, c: 2 }, { seq: 10, r: 2, c: 3 },
+  { seq: 2,  r: 2, c: 4 }, { seq: 6,  r: 2, c: 5 }, { seq: 14, r: 2, c: 6 }, { seq: 22, r: 2, c: 7 },
+  // Linha 3 (Centro Inferior)
+  { seq: 23, r: 3, c: 1 }, { seq: 15, r: 3, c: 2 }, { seq: 7,  r: 3, c: 3 },
+  { seq: 3,  r: 3, c: 4 }, { seq: 11, r: 3, c: 5 }, { seq: 19, r: 3, c: 6 },
+  // Linha 4 (Lado Bomba Injetora - base)
+  { seq: 24, r: 4, c: 1 }, { seq: 16, r: 4, c: 2 }, { seq: 8,  r: 4, c: 3 },
+  { seq: 4,  r: 4, c: 4 }, { seq: 12, r: 4, c: 5 }, { seq: 20, r: 4, c: 6 }
+];
+
+const BOLT_LAYOUT_4CYL = [
+  // Linha 1
+  { seq: 17, r: 1, c: 1 }, { seq: 9, r: 1, c: 2 }, { seq: 1, r: 1, c: 3 }, { seq: 5, r: 1, c: 4 }, { seq: 13, r: 1, c: 5 },
+  // Linha 2
+  { seq: 18, r: 2, c: 1 }, { seq: 10, r: 2, c: 2 }, { seq: 2, r: 2, c: 3 }, { seq: 6, r: 2, c: 4 }, { seq: 14, r: 2, c: 5 },
+  // Linha 3
+  { seq: 15, r: 3, c: 1 }, { seq: 7, r: 3, c: 2 }, { seq: 3, r: 3, c: 3 }, { seq: 11, r: 3, c: 4 },
+  // Linha 4
+  { seq: 16, r: 4, c: 1 }, { seq: 8, r: 4, c: 2 }, { seq: 4, r: 4, c: 3 }, { seq: 12, r: 4, c: 4 }
+];
+
+const DIAGNOSTICS = [
+  {
+    title: "Fumaça Preta Excessiva no Escapamento",
+    causes: [
+      "Filtro de ar obstruído ou restrição na admissão (redução de massa de ar).",
+      "Bicos injetores travados abertos, gotejando ou com pressão de abertura baixa.",
+      "Excesso de débito na bomba injetora ou ponto de injeção atrasado.",
+      "Baixa pressão de sobrealimentação (turbocompressor desgastado nos modelos OM 352A, 364A e 366A)."
+    ],
+    action: "Verificar restrição do filtro de ar, testar pressão e estanqueidade dos bicos injetores e conferir sincronismo da bomba injetora."
+  },
+  {
+    title: "Fumaça Branca ou Azulada e Dificuldade na Partida",
+    causes: [
+      "Ponto de início de injeção excessivamente atrasado.",
+      "Baixa compressão nos cilindros (anéis gastos, válvulas presas ou junta queimada).",
+      "Passagem de óleo lubrificante pelos retentores de guia de válvulas ou mancais da turbina (fumaça azulada).",
+      "Presença de água no combustível ou vazamento interno na junta do cabeçote."
+    ],
+    action: "Medir compressão dos cilindros, conferir folga de válvulas a frio e drenar filtro sedimentador de diesel."
+  },
+  {
+    title: "Superaquecimento do Motor sob Carga",
+    causes: [
+      "Válvula termostática travada fechada ou obstrução externa/interna no radiador.",
+      "Correia da bomba d'água frouxa ou rotor da bomba danificado.",
+      "Junta do cabeçote queimada permitindo passagem de gases de combustão para o sistema de arrefecimento.",
+      "Torque incorreto dos parafusos do cabeçote causando empenamento."
+    ],
+    action: "Testar abertura da válvula termostática, pressurizar sistema de arrefecimento e verificar tensão das correias."
+  },
+  {
+    title: "Batida Metálica Seca (Tec-Tec) na Parte Superior",
+    causes: [
+      "Folga excessiva entre balancins e hastes das válvulas.",
+      "Desgaste nos tuchos, varetas empenadas ou parafusos de regulagem soltos.",
+      "Injeção muito adiantada provocando detonação diesel (batida de pino)."
+    ],
+    action: "Regular folgas de admissão e escapamento com calibre de lâminas conforme especificação do motor frio."
+  }
+];
+
+let currentEngine = ENGINES[0];
+let crankAngle = 0;
+let isPlaying = true;
+let balanceCyl = 1;
+let currentStage = 1;
+let expectedBolt = 1;
+let selectedSymptom = 0;
+
+// Inicialização
+function init() {
+  renderEngineButtons();
+  renderComparisonTable();
+  renderDiagnostics();
+  setupTabs();
+  setupCycleControls();
+  selectEngine(ENGINES[0].id);
+  requestAnimationFrame(animateLoop);
+}
+
+function renderEngineButtons() {
+  const container = document.getElementById("engineButtons");
+  container.innerHTML = ENGINES.map(eng => `
+    <button class="engine-btn ${eng.id === currentEngine.id ? 'active' : ''}" onclick="selectEngine('${eng.id}')">
+      <div class="model">
+        <span>${eng.model}</span>
+        <span class="tag-pill ${eng.aspiration.includes('Aspirado') ? 'asp' : ''}">${eng.cylinders} CIL</span>
+      </div>
+      <div class="serial">Motor Nº ${eng.serial}</div>
+    </button>
+  `).join("");
+}
+
+function selectEngine(id) {
+  currentEngine = ENGINES.find(e => e.id === id);
+  renderEngineButtons();
+
+  // Atualiza Plaqueta e Ficha
+  document.getElementById("np-type").textContent = currentEngine.model;
+  document.getElementById("np-serial").textContent = currentEngine.serial;
+
+  document.getElementById("specsGrid").innerHTML = `
+    <div class="spec-item"><span>Configuração</span><strong>${currentEngine.cylinders} Cilindros em Linha</strong></div>
+    <div class="spec-item"><span>Cilindrada Total</span><strong>${currentEngine.displacement}</strong></div>
+    <div class="spec-item"><span>Sistema de Admissão</span><strong>${currentEngine.aspiration}</strong></div>
+    <div class="spec-item"><span>Potência Nominal</span><strong>${currentEngine.power}</strong></div>
+    <div class="spec-item"><span>Ordem de Injeção</span><strong>${currentEngine.order.join(" - ")}</strong></div>
+    <div class="spec-item"><span>Folga Válvulas (Frio)</span><strong>Adm: ${currentEngine.admClearance} | Esc: ${currentEngine.escClearance}</strong></div>
+  `;
+
+  // Atualiza Ciclo 4 Tempos
+  document.getElementById("cycleOrderText").textContent = currentEngine.order.join(" - ");
+  renderCylinders();
+
+  // Atualiza Regulagem de Válvulas
+  balanceCyl = 1;
+  document.getElementById("valAdmSpec").textContent = currentEngine.admClearance;
+  document.getElementById("valEscSpec").textContent = currentEngine.escClearance;
+  renderValveModule();
+
+  // Atualiza Torqueamento
+  resetTorque();
+}
+
+function renderComparisonTable() {
+  const tbody = document.getElementById("compTableBody");
+  tbody.innerHTML = ENGINES.map(e => `
+    <tr>
+      <td><strong>${e.model}</strong></td>
+      <td style="font-family:monospace;">${e.serial}</td>
+      <td>${e.cylinders} em linha</td>
+      <td>${e.displacement}</td>
+      <td>${e.aspiration}</td>
+      <td><strong>${e.order.join("-")}</strong></td>
+      <td>${e.admClearance}</td>
+      <td>${e.escClearance}</td>
+    </tr>
+  `).join("");
+}
+
+// Tabs
+function setupTabs() {
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+  });
+}
+
+// Ciclo 4 Tempos
+function setupCycleControls() {
+  const btnPlay = document.getElementById("btnPlayPause");
+  btnPlay.addEventListener("click", () => {
+    isPlaying = !isPlaying;
+    btnPlay.textContent = isPlaying ? "Pausar Simulação" : "Continuar Simulação";
+  });
+  document.getElementById("btnStepAngle").addEventListener("click", () => {
+    isPlaying = false;
+    btnPlay.textContent = "Continuar Simulação";
+    crankAngle = (crankAngle + 45) % 720;
+    updateCylindersVisual();
+  });
+}
+
+function renderCylinders() {
+  const stage = document.getElementById("cylindersStage");
+  let html = "";
+  for (let i = 1; i <= currentEngine.cylinders; i++) {
+    html += `
+      <div class="cyl-box">
+        <div class="cyl-title">Cilindro ${i}</div>
+        <div class="chamber">
+          <div class="combustion-gas" id="gas-${i}"></div>
+          <div class="piston" id="piston-${i}"></div>
+        </div>
+        <div class="stroke-label" id="stroke-${i}">Admissão</div>
+      </div>
+    `;
+  }
+  stage.innerHTML = html;
+  updateCylindersVisual();
+}
+
+function updateCylindersVisual() {
+  document.getElementById("crankAngleDisplay").textContent = Math.floor(crankAngle) + "°";
+  const stepDeg = 720 / currentEngine.cylinders;
+
+  for (let cyl = 1; cyl <= currentEngine.cylinders; cyl++) {
+    const orderIdx = currentEngine.order.indexOf(cyl);
+    const localAngle = (crankAngle - orderIdx * stepDeg + 720) % 720;
+    const rad = (localAngle * Math.PI) / 180;
+    // Posição do pistão: 0° = PMS (topo = 14px), 180° = PMI (base = 76px)
+    const norm = (1 - Math.cos(rad)) / 2;
+    const topPx = 14 + norm * 62;
+
+    const pistonEl = document.getElementById(`piston-${cyl}`);
+    const gasEl = document.getElementById(`gas-${cyl}`);
+    const labelEl = document.getElementById(`stroke-${cyl}`);
+    if (!pistonEl) continue;
+
+    pistonEl.style.top = topPx + "px";
+    gasEl.style.height = topPx + "px";
+
+    if (localAngle < 180) {
+      labelEl.textContent = "1. Admissão (Ar)";
+      labelEl.style.background = "#dbeafe";
+      labelEl.style.color = "#1e40af";
+      gasEl.style.backgroundColor = "rgba(59, 130, 246, 0.35)";
+    } else if (localAngle < 360) {
+      labelEl.textContent = "2. Compressão";
+      labelEl.style.background = "#fef3c7";
+      labelEl.style.color = "#92400e";
+      gasEl.style.backgroundColor = "rgba(245, 158, 11, 0.55)";
+    } else if (localAngle < 540) {
+      labelEl.textContent = "3. Combustão";
+      labelEl.style.background = "#fee2e2";
+      labelEl.style.color = "#991b1b";
+      gasEl.style.backgroundColor = "rgba(239, 68, 68, 0.75)";
+    } else {
+      labelEl.textContent = "4. Escapamento";
+      labelEl.style.background = "#e2e8f0";
+      labelEl.style.color = "#334155";
+      gasEl.style.backgroundColor = "rgba(100, 116, 139, 0.5)";
+    }
+  }
+}
+
+function animateLoop() {
+  if (isPlaying) {
+    crankAngle = (crankAngle + 2.5) % 720;
+    updateCylindersVisual();
+  }
+  requestAnimationFrame(animateLoop);
+}
+
+// Regulagem de Válvulas
+function renderValveModule() {
+  const btnContainer = document.getElementById("balanceButtons");
+  let btns = "";
+  for (let c = 1; c <= currentEngine.cylinders; c++) {
+    btns += `<button class="btn ${c === balanceCyl ? 'accent' : 'secondary'}" onclick="setBalanceCyl(${c})">Cilindro ${c} em Balanço</button>`;
+  }
+  btnContainer.innerHTML = btns;
+
+  const readyCyl = currentEngine.pairs[balanceCyl];
+  const grid = document.getElementById("valveGrid");
+  let cards = "";
+  for (let c = 1; c <= currentEngine.cylinders; c++) {
+    const isReady = (c === readyCyl);
+    const isBal = (c === balanceCyl);
+    cards += `
+      <div class="valve-card ${isReady ? 'ready' : ''}">
+        <div style="font-weight:800; font-size:1.05rem; color:var(--senai-blue);">Cilindro ${c}</div>
+        <div class="valve-status ${isReady ? 'status-open' : 'status-closed'}">
+          ${isReady ? '✔ PRONTO PARA REGULAR (PMS)' : (isBal ? '⚖ EM BALANÇO (Válvulas abertas)' : '✖ Aguardar giro')}
+        </div>
+        <div style="font-size:0.82rem; margin-top:6px;">
+          Adm: <strong>${isReady ? currentEngine.admClearance : 'Presa'}</strong><br>
+          Esc: <strong>${isReady ? currentEngine.escClearance : 'Presa'}</strong>
+        </div>
+      </div>
+    `;
+  }
+  grid.innerHTML = cards;
+}
+
+function setBalanceCyl(c) {
+  balanceCyl = c;
+  renderValveModule();
+}
+
+// Torqueamento de Cabeçote
+document.getElementById("btnResetTorque").addEventListener("click", resetTorque);
+
+function resetTorque() {
+  currentStage = 1;
+  expectedBolt = 1;
+  renderTorqueUI();
+  updateFeedback(`Etapa 1 (${TORQUE_STAGES[0].label}): Clique no parafuso nº 1 no centro do cabeçote.`, "neutral");
+}
+
+function renderTorqueUI() {
+  // Pills de Etapa
+  document.getElementById("stagePills").innerHTML = TORQUE_STAGES.map(st => {
+    let cls = "stage-pill";
+    if (st.step < currentStage) cls += " done";
+    else if (st.step === currentStage) cls += " active";
+    return `<div class="${cls}">${st.label}</div>`;
+  }).join("");
+
+  const layout = currentEngine.cylinders === 6 ? BOLT_LAYOUT_6CYL : BOLT_LAYOUT_4CYL;
+  const cols = currentEngine.cylinders === 6 ? 7 : 5;
+  document.getElementById("boltCountLabel").textContent = `Cabeçote ${currentEngine.cylinders} Cilindros — ${layout.length} Parafusos`;
+
+  const grid = document.getElementById("boltsGrid");
+  grid.style.gridTemplateColumns = `repeat(${cols}, 52px)`;
+
+  // Monta matriz vazia 4 x cols
+  const matrix = Array.from({ length: 4 }, () => Array(cols).fill(null));
+  layout.forEach(b => { matrix[b.r - 1][b.c - 1] = b; });
+
+  let html = "";
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < cols; c++) {
+      const bolt = matrix[r][c];
+      if (!bolt) {
+        html += `<div></div>`;
+      } else {
+        const isDone = bolt.seq < expectedBolt;
+        html += `<button class="bolt-btn ${isDone ? 'torqued' : ''}" id="bolt-${bolt.seq}" onclick="handleBoltClick(${bolt.seq})">${bolt.seq}</button>`;
+      }
+    }
+  }
+  grid.innerHTML = html;
+}
+
+function handleBoltClick(seq) {
+  const totalBolts = currentEngine.bolts;
+  if (currentStage > 4) return;
+
+  if (seq === expectedBolt) {
+    expectedBolt++;
+    if (expectedBolt > totalBolts) {
+      if (currentStage < 4) {
+        currentStage++;
+        expectedBolt = 1;
+        updateFeedback(`Excelente! Etapa concluída. Inicie agora a ${TORQUE_STAGES[currentStage - 1].label} pelo parafuso nº 1.`, "ok");
+      } else {
+        currentStage = 5;
+        updateFeedback("PARABÉNS! Torqueamento completo do cabeçote concluído dentro das normas Mercedes-Benz / SENAI!", "ok");
+      }
+    } else {
+      updateFeedback(`Correto! Parafuso ${seq} torqueado (${TORQUE_STAGES[currentStage - 1].label}). Próximo: parafuso nº ${expectedBolt}.`, "ok");
+    }
+    renderTorqueUI();
+  } else {
+    const btn = document.getElementById(`bolt-${seq}`);
+    if (btn) {
+      btn.classList.add("error-shake");
+      setTimeout(() => btn.classList.remove("error-shake"), 350);
+    }
+    updateFeedback(`Sequência incorreta! Você clicou no parafuso ${seq}, mas a ordem espiral exige o parafuso nº ${expectedBolt}.`, "err");
+  }
+}
+
+function updateFeedback(msg, type) {
+  const el = document.getElementById("torqueFeedback");
+  el.textContent = msg;
+  el.className = "feedback-banner" + (type === "err" ? " err" : (type === "ok" ? " ok" : ""));
+}
+
+// Diagnóstico
+function renderDiagnostics() {
+  const list = document.getElementById("symptomList");
+  list.innerHTML = DIAGNOSTICS.map((d, idx) => `
+    <button class="symptom-btn ${idx === selectedSymptom ? 'active' : ''}" onclick="selectSymptom(${idx})">
+      ${idx + 1}. ${d.title}
+    </button>
+  `).join("");
+
+  const cur = DIAGNOSTICS[selectedSymptom];
+  document.getElementById("diagResult").innerHTML = `
+    <h3 style="color:var(--senai-blue); margin-bottom:8px;">${cur.title}</h3>
+    <strong>Causas Prováveis no ${currentEngine.model}:</strong>
+    <ul>${cur.causes.map(c => `<li>${c}</li>`).join("")}</ul>
+    <div style="margin-top:12px; padding:10px; background:#eff6ff; border-radius:6px; border-left:4px solid var(--senai-blue);">
+      <strong>Procedimento Técnico SENAI:</strong> ${cur.action}
+    </div>
+  `;
+}
+
+function selectSymptom(idx) {
+  selectedSymptom = idx;
+  renderDiagnostics();
+}
+
+init();
+</script>
+</body>
+</html>
